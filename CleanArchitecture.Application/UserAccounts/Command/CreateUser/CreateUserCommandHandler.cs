@@ -14,32 +14,24 @@ namespace CleanArchitecture.Application.UserAccounts.Command.CreateUser
 {
     public class CreateUserCommandHandler : IRequestHandler<CreateUserCommand, Response<UserAccount>>
     {
-        private readonly ISampleDbContext _context;
-        private readonly IJwtServices _jwtServices;
+        private readonly IUserAccountRepository _repository;
 
-        public CreateUserCommandHandler(ISampleDbContext context, IJwtServices jwtServices)
+        public CreateUserCommandHandler(IUserAccountRepository repository)
         {
-            this._context = context;
-            this._jwtServices = jwtServices;
+            _repository = repository;
         }
 
         public async Task<Response<UserAccount>> Handle(CreateUserCommand request, CancellationToken cancellationToken)
         {
-            var user = _context.UserAccount
-                                  .FirstOrDefault(u => u.Username == request.Username
-                                                    && (u.Deleted == false || u.Deleted == null));
+            var user = await _repository.FindActiveByUsername(request.Username, null, cancellationToken);
 
             if (user != null)
-                return await Task.FromResult(Response.Fail(user, "Username already exist."));
+                return Response.Fail(user, "Username already exist.");
 
-            user = new UserAccount
-            {
-                Username = request.Username,
-                Password = request.Password,
-            };
+            user = UserAccount.Create(request.Username, request.Password);
 
-            _context.UserAccount.Add(user);
-            _context.SaveChanges();
+            _repository.Add(user);
+            _repository.SaveChanges();
 
             return Response.Success(user);
         }

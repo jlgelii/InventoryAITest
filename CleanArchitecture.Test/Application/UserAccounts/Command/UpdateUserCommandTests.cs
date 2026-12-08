@@ -18,7 +18,7 @@ namespace CleanArchitecture.Test.Application.UserAccounts.Command
 
         public UpdateUserCommandTests()
         {
-            _sutHandler = new UpdateUserCommandHandler(_context, _jwtServices);
+            _sutHandler = new UpdateUserCommandHandler(_userAccountRepository);
             _sutValidate = new UpdateUserCommandValidator();
         }
 
@@ -33,16 +33,12 @@ namespace CleanArchitecture.Test.Application.UserAccounts.Command
             var response = await _sutHandler.Handle(command, CancellationToken.None);
 
             // Assert
-            var expected = new UserAccount()
-            {
-                Username = command.Username,
-                Password = command.Password,
-                Id = command.Id,
-                UpdatedBy = _jwtServices.GetLoggedUser().UserId,
-                UpdatedDate = _dateTimeService.Now,
-                CreatedBy = _jwtServices.GetLoggedUser().UserId,
-                CreatedDate = _dateTimeService.Now,
-            };
+            var expected = UserAccount.Create(command.Username, command.Password);
+            expected.Id = command.Id;
+            expected.UpdatedBy = _jwtServices.GetLoggedUser().UserId;
+            expected.UpdatedDate = _dateTimeService.Now;
+            expected.CreatedBy = _jwtServices.GetLoggedUser().UserId;
+            expected.CreatedDate = _dateTimeService.Now;
 
             response.Error
                 .Should().BeFalse();

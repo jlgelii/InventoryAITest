@@ -18,15 +18,10 @@ namespace CleanArchitecture.Infrastructure.Database
 
         private static void SeedUserAccount(ModelBuilder modelBuilder)
         {
-            var roles = new List<UserAccount>()
+            modelBuilder.Entity<UserAccount>().HasData(new
             {
-                new UserAccount() { Id = 1, Username = "Admin", Password = "Admin" },
-            };
-
-            foreach (var item in roles)
-            {
-                modelBuilder.Entity<UserAccount>().HasData(item);
-            }
+                Id = 1, Username = "Admin", Password = "Admin", Deleted = false
+            });
         }
     }
 }

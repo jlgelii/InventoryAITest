@@ -32,12 +32,19 @@ namespace CleanArchitecture.Test.Application.UserAccounts.Queries
             // Assert
             var expected = new List<UserAccount>()
             {
-                new UserAccount() { Id = 1, Username = "User1", Password = "Password1", CreatedBy = _jwtServices.GetLoggedUser().UserId, CreatedDate = _dateTimeService.Now },
-                new UserAccount() { Id = 2, Username = "User2", Password = "Password1", CreatedBy = _jwtServices.GetLoggedUser().UserId, CreatedDate = _dateTimeService.Now },
-                new UserAccount() { Id = 3, Username = "User3", Password = "Password1", CreatedBy = _jwtServices.GetLoggedUser().UserId, CreatedDate = _dateTimeService.Now },
-                new UserAccount() { Id = 4, Username = "User4", Password = "Password1", CreatedBy = _jwtServices.GetLoggedUser().UserId, CreatedDate = _dateTimeService.Now },
-                new UserAccount() { Id = 5, Username = "User5", Password = "Password1", CreatedBy = _jwtServices.GetLoggedUser().UserId, CreatedDate = _dateTimeService.Now },
+                UserAccount.Create("User1", "Password1"),
+                UserAccount.Create("User2", "Password1"),
+                UserAccount.Create("User3", "Password1"),
+                UserAccount.Create("User4", "Password1"),
+                UserAccount.Create("User5", "Password1"),
             };
+
+            for (var index = 0; index < expected.Count; index++)
+            {
+                expected[index].Id = index + 1;
+                expected[index].CreatedBy = _jwtServices.GetLoggedUser().UserId;
+                expected[index].CreatedDate = _dateTimeService.Now;
+            }
 
             response.Data.Count()
                 .Should().Be(5);

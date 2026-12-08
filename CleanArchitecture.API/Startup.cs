@@ -14,6 +14,7 @@ using CleanArchitecture.Application.Configurations.Services;
 using CleanArchitecture.Infrastructure.Services;
 using CleanArchitecture.Infrastructure.Database;
 using CleanArchitecture.Application.Configurations.Database;
+using CleanArchitecture.Application.UserAccounts;
 
 namespace CleanArchitecture.API
 {
@@ -43,7 +44,9 @@ namespace CleanArchitecture.API
             services.AddSingleton<IConnectionsConfigurations, ConnectionsConfigurations>();
             services.AddSingleton<IJwtServices, JwtService>();
             services.AddSingleton<IDateTimeService, DateTimeService>();
-            services.AddScoped<ISampleDbContext, SampleDbContext>();
+            services.AddScoped<SampleDbContext>();
+            services.AddScoped<ISampleDbContext>(provider => provider.GetRequiredService<SampleDbContext>());
+            services.AddScoped<IUserAccountRepository, UserAccountRepository>();
         }
 
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.

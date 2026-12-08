@@ -1,5 +1,6 @@
 ﻿using CleanArchitecture.Application.Configurations.Services;
 using CleanArchitecture.Infrastructure.Database;
+using CleanArchitecture.Application.UserAccounts;
 using CleanArchitecture.Test.Configurations.Database;
 using CleanArchitecture.Test.Configurations.Services;
 using Microsoft.EntityFrameworkCore;
@@ -18,6 +19,7 @@ namespace CleanArchitecture.Test
         public readonly SampleDbContext _context;
         public readonly IJwtServices _jwtServices;
         public readonly IDateTimeService _dateTimeService;
+        public readonly IUserAccountRepository _userAccountRepository;
 
 
         public BaseTest()
@@ -32,6 +34,7 @@ namespace CleanArchitecture.Test
                                                    .Options;
 
             _context = new SampleDbContext(option, _dateTimeService, _jwtServices);
+            _userAccountRepository = new UserAccountRepository(_context);
             SeedTestData.Seed(_context);
         }
 

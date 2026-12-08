@@ -13,9 +13,29 @@ namespace CleanArchitecture.Domain.Entities
         public int Id { get; set; }
 
         [MaxLength(100)]
-        public string Username { get; set; }
+        public string Username { get; private set; }
 
         [MaxLength(250)]
-        public string Password { get; set; }
+        public string Password { get; private set; }
+
+        private UserAccount() { }
+
+        public static UserAccount Create(string username, string password)
+        {
+            return new UserAccount { Username = username, Password = password };
+        }
+
+        public void Update(string username, string password)
+        {
+            Username = username;
+            Password = password;
+        }
+
+        public void SoftDelete(int? deletedBy, DateTime deletedDate)
+        {
+            Deleted = true;
+            DeletedBy = deletedBy;
+            DeletedDate = deletedDate;
+        }
     }
 }

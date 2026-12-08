@@ -18,7 +18,7 @@ namespace CleanArchitecture.Test.Application.UserAccounts.Command
 
         public DeleteUserCommandTests()
         {
-            _sutHandler = new DeleteUserCommandHandler(_context, _jwtServices, _dateTimeService);
+            _sutHandler = new DeleteUserCommandHandler(_userAccountRepository, _jwtServices, _dateTimeService);
             _sutValidator = new DeleteUserCommandValidator();
         }
 
@@ -35,6 +35,10 @@ namespace CleanArchitecture.Test.Application.UserAccounts.Command
             // Assert
             response.Error
                 .Should().BeFalse();
+
+            response.Data.Deleted.Should().BeTrue();
+            response.Data.DeletedBy.Should().Be(_jwtServices.GetLoggedUser().UserId);
+            response.Data.DeletedDate.Should().Be(_dateTimeService.Now);
 
             _context.UserAccount
                 .FirstOrDefault(u => u.Id == command.Id)

@@ -15,38 +15,30 @@ namespace CleanArchitecture.Application.UserAccounts.Command.UpdateUser
 {
     public class UpdateUserCommandHandler : IRequestHandler<UpdateUserCommand, Response<UserAccount>>
     {
-        private readonly ISampleDbContext _context;
-        private readonly IJwtServices _jwtServices;
+        private readonly IUserAccountRepository _repository;
 
-        public UpdateUserCommandHandler(ISampleDbContext context, IJwtServices jwtServices)
+        public UpdateUserCommandHandler(IUserAccountRepository repository)
         {
-            this._context = context;
-            this._jwtServices = jwtServices;
+            _repository = repository;
         }
 
         public async Task<Response<UserAccount>> Handle(UpdateUserCommand request, CancellationToken cancellationToken)
         {
-            var user = await _context.UserAccount
-                                     .FirstOrDefaultAsync(u => u.Id == request.Id
-                                                            && (u.Deleted == false || u.Deleted == null));
+            var user = await _repository.FindActiveById(request.Id, cancellationToken);
 
             if (user == null)
-                return await Task.FromResult(Response.Fail(user, "User does not exist"));
+                return Response.Fail(user, "User does not exist");
 
-            var isExist = await _context.UserAccount
-                                        .FirstOrDefaultAsync(u => u.Username == request.Username
-                                                               && u.Id != request.Id
-                                                               && (u.Deleted == false || u.Deleted == null));
+            var isExist = await _repository.FindActiveByUsername(request.Username, request.Id, cancellationToken);
 
             if (isExist != null)
-                return await Task.FromResult(Response.Fail(isExist, "Username already used."));
+                return Response.Fail(isExist, "Username already used.");
 
-            user.Username = request.Username;
-            user.Password = request.Password;
+            user.Update(request.Username, request.Password);
 
-            _context.SaveChanges();
+            _repository.SaveChanges();
 
-            return await Task.FromResult(Response.Success(user));
+            return Response.Success(user);
         }
     }
 }

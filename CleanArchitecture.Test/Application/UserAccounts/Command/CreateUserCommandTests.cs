@@ -24,7 +24,7 @@ namespace CleanArchitecture.Test.Application.UserAccounts.Command
 
         public CreateUserCommandTests()
         {
-            _sut = new CreateUserCommandHandler(_context, _jwtServices);
+            _sut = new CreateUserCommandHandler(_userAccountRepository);
         }
 
         [Fact]
@@ -37,14 +37,10 @@ namespace CleanArchitecture.Test.Application.UserAccounts.Command
             var response = await _sut.Handle(command, CancellationToken.None);
 
             // Assert
-            var expected = new UserAccount()
-            {
-                CreatedBy = _jwtServices.GetLoggedUser().UserId,
-                CreatedDate = _dateTimeService.Now,
-                Id = 6,
-                Password = command.Password,
-                Username = command.Username,
-            };
+            var expected = UserAccount.Create(command.Username, command.Password);
+            expected.Id = 6;
+            expected.CreatedBy = _jwtServices.GetLoggedUser().UserId;
+            expected.CreatedDate = _dateTimeService.Now;
 
             response.Data
                 .Should().BeEquivalentTo(expected);

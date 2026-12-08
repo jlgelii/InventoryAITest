@@ -32,12 +32,15 @@ namespace CleanArchitecture.Test.Configurations.Database
         {
             var users = new List<UserAccount>()
             {
-                new UserAccount() { Id = 1, Username = "User1", Password = "Password1" },
-                new UserAccount() { Id = 2, Username = "User2", Password = "Password1" },
-                new UserAccount() { Id = 3, Username = "User3", Password = "Password1" },
-                new UserAccount() { Id = 4, Username = "User4", Password = "Password1" },
-                new UserAccount() { Id = 5, Username = "User5", Password = "Password1" },
+                UserAccount.Create("User1", "Password1"),
+                UserAccount.Create("User2", "Password1"),
+                UserAccount.Create("User3", "Password1"),
+                UserAccount.Create("User4", "Password1"),
+                UserAccount.Create("User5", "Password1"),
             };
+
+            for (var index = 0; index < users.Count; index++)
+                users[index].Id = index + 1;
 
             if (context.UserAccount.Count() == 0)
                 context.AddRange(users);
